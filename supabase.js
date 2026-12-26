@@ -1,16 +1,42 @@
-const CDN_MOD = "https:" + "//" + "cdn.jsdelivr.net" + "/npm/@supabase/supabase-js@2/+esm";
-const { createClient } = await import(CDN_MOD);
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing && window.supabase) {
+      resolve();
+      return;
+    }
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("Could not load Supabase SDK."));
+    document.head.appendChild(s);
+  });
+}
 
-export const SUPABASE_URL = "https:" + "//" + "nxrfgiimdfeigyazjiaa" + ".supabase.co";
-export const SUPABASE_ANON_KEY = "sb_publishable_14Vrjl3MOj69Im1Wasw3PA_KSneU78o";
+const SDK_URL =
+  "https:" + "//" + "cdn.jsdelivr.net" + "/npm/@supabase/supabase-js@2";
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-  },
-});
+if (!window.supabase || typeof window.supabase.createClient !== "function") {
+  await loadScript(SDK_URL);
+}
+
+export const SUPABASE_URL =
+  "https:" + "//" + "nxrfgiimdfeigyazjiaa" + ".supabase.co";
+export const SUPABASE_ANON_KEY =
+  "sb_publishable_14Vrjl3MOj69Im1Wasw3PA_KSneU78o";
+
+export const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  }
+);
 
 export function formatKSh(amount) {
   const value = Number(amount || 0);
